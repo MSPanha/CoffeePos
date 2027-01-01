@@ -44,7 +44,6 @@ main{flex:1;min-width:0;padding:32px 48px 48px}
 .g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:1.1fr 1.5fr 1fr}.g2{grid-template-columns:1fr 1fr}
 .kpi{display:flex;gap:16px;align-items:center}.kpi p{color:var(--t2);font-size:13px}.kpi h2{font-size:26px;font-weight:700}.kpi em{font-style:normal;color:var(--ok);font-size:13px;font-weight:600;margin-left:8px}
 .banner{background:linear-gradient(120deg,rgba(0,117,255,.35),rgba(112,97,255,.3)),var(--glass);display:flex;justify-content:space-between;align-items:center;gap:16px}
-.cup{width:88px;height:88px;border-radius:20px;background:radial-gradient(circle at 40% 35%,#e8c9a0,#8a5a34 60%,#3b2414);flex:none}
 h3{font-size:16px;font-weight:700;margin-bottom:16px}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;font-size:12px;color:var(--t3);font-weight:600;padding:0 12px 12px}
@@ -98,7 +97,6 @@ td{padding:12px;border-top:1px solid var(--line);vertical-align:middle}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:12px 20px;border-radius:12px;background:#0A143C;border:1px solid var(--err);color:#fff;z-index:40;display:none;max-width:90vw}.toast.ok{border-color:var(--ok)}.toast.on{display:block}
 td input,td select{height:36px;width:110px}.tools .btn{flex:none}
 .tip{position:relative;z-index:6}.tip .pop{display:none;position:absolute;top:calc(100% + 8px);left:0;min-width:270px;padding:16px;border-radius:16px;background:rgba(10,20,60,.97);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.45);font-size:13px}.tip:hover .pop,.tip:focus .pop,.tip:focus-within .pop{display:block}.tip .pop .tot{gap:12px;align-items:center}
-.banner{cursor:pointer;transition:border-color .2s}.banner:hover{border-color:var(--cyan)}
 .sh{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 @media print{body>*:not(.drawer){display:none!important}.drawer{position:static!important;transform:none!important;width:100%!important;background:#fff!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.drawer *{color:#000!important;border-color:#ccc!important}.dfoot,.noprint{display:none!important}}
 

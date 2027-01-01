@@ -64,10 +64,10 @@ export default function Dashboard() {
         {kpi('warn', 'Low Stock Items', s.low_stock.length, s.low_stock.length ? 'var(--err)' : '', pop)}
       </div>
       <div className="grid g3">
-        <Link className="glass banner" to="/profile" style={{ color: 'inherit' }}>
-          <div><p className="muted">Welcome back,</p><h2 style={{ fontSize: 22, margin: '4px 0 8px' }}>{user.name}</h2><p className="muted">{s.today.orders} orders so far today.</p></div>
-          <div className="cup" />
-        </Link>
+        <div className="glass banner">
+          <div><p className="muted">Welcome back,</p><h2 style={{ fontSize: 22, margin: '4px 0 8px' }}>{user.name}</h2><p className="muted" style={{ marginBottom: 16 }}>{s.today.orders} orders so far today.</p>
+            <Link className="btn p s" to="/sale" style={{ textDecoration: 'none' }}>New sale</Link></div>
+        </div>
         <div className="glass">
           <h3>Stock Health</h3>
           <div className="sh">
