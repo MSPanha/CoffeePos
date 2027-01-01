@@ -94,18 +94,22 @@ router.get('/ledger', admin, asyncHandler(async (req, res) => {
   res.json(rows);
 }));
 
-// POST /api/stock/adjust  { ingredient_id, quantity (signed, e.g. -50), reason }
+// POST /api/stock/adjust  { ingredient_id, type?, quantity, reason }
+// type 'IN' / 'OUT': quantity is positive. No type (ADJUSTMENT): quantity is signed, e.g. -50.
 router.post('/adjust', admin, asyncHandler(async (req, res) => {
   const b = req.body || {};
+  const type = b.type ?? 'ADJUSTMENT';
+  if (!['IN', 'OUT', 'ADJUSTMENT'].includes(type)) throw new HttpError(400, 'Invalid type');
   const ingredientId = toInt(b.ingredient_id, 'ingredient_id', { min: 1 });
-  const quantity = toNumber(b.quantity, 'quantity', { min: -1000000 });
+  const quantity = toNumber(b.quantity, 'quantity', { min: type === 'ADJUSTMENT' ? -1000000 : 0.01 });
   if (quantity === 0) throw new HttpError(400, 'quantity cannot be zero');
   const reason = str(b.reason, 'reason', { max: 200 });
+  const label = { IN: 'Stock in', OUT: 'Stock out', ADJUSTMENT: 'Adjustment' }[type];
 
   await withTransaction((conn) =>
     applyStockMovement(conn, [{ ingredient_id: ingredientId, quantity }], {
-      type: 'ADJUSTMENT',
-      reference: `Adjustment: ${reason}`,
+      type,
+      reference: `${label}: ${reason}`,
       userId: req.user.id,
     })
   );

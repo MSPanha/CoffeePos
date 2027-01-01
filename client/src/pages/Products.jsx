@@ -182,10 +182,60 @@ function IngredientDrawer({ g, onClose, onSaved }) {
   )
 }
 
+const REASONS = ['Restock', 'Spoilage', 'Waste', 'Damaged', 'Correction']
+const NO_FILTER = { ingredient_id: '', type: '', from: '', to: '' }
+
+function StockAdjust({ ings, onDone }) {
+  const toast = useToast()
+  const blank = { ingredient_id: '', quantity: '', type: 'IN', reason: REASONS[0], note: '' }
+  const [d, setD] = useState(blank), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
+  const set = (k) => (e) => setD({ ...d, [k]: e.target.value })
+
+  async function apply(e) {
+    e.preventDefault()
+    setErr('')
+    const g = ings.find((x) => x.id === +d.ingredient_id)
+    const q = Number(d.quantity)
+    if (!g) return setErr('Choose an ingredient.')
+    if (!(q >= 0.01)) return setErr('Enter a quantity above 0.')
+    if (d.type === 'OUT' && q > g.stock) return setErr(`Cannot remove more than current stock (${g.stock} ${g.unit}).`)
+    if (!window.confirm(`${d.type === 'IN' ? 'Add' : 'Remove'} ${q} ${g.unit} of ${g.name} (${d.reason})?`)) return
+    const note = d.note.trim()
+    setBusy(true)
+    try {
+      await post('/stock/adjust', { ingredient_id: g.id, type: d.type, quantity: q, reason: note ? `${d.reason} - ${note}` : d.reason })
+      setD(blank); toast('Stock updated and recorded in ledger.', 1); onDone()
+    } catch (x) { setErr(x.message) }
+    setBusy(false)
+  }
+
+  return (
+    <form className="glass" onSubmit={apply}>
+      <h3>Manual stock adjustment</h3>
+      <Err m={err} />
+      <div className="three" style={{ gridTemplateColumns: '1.4fr .8fr 1fr' }}>
+        <div><label htmlFor="si">Ingredient</label>
+          <select id="si" value={d.ingredient_id} onChange={set('ingredient_id')}><option value="">Choose…</option>{ings.map((g) => <option key={g.id} value={g.id}>{g.name} ({g.unit})</option>)}</select></div>
+        <div><label htmlFor="sq">Quantity</label><input id="sq" inputMode="decimal" placeholder="e.g. 500" value={d.quantity} onChange={set('quantity')} /></div>
+        <div><label htmlFor="st">Type</label><select id="st" value={d.type} onChange={set('type')}><option value="IN">Stock in</option><option value="OUT">Stock out</option></select></div>
+      </div>
+      <div className="three" style={{ gridTemplateColumns: '1fr 2fr auto' }}>
+        <div><label htmlFor="sr">Reason</label><select id="sr" value={d.reason} onChange={set('reason')}>{REASONS.map((r) => <option key={r}>{r}</option>)}</select></div>
+        <div><label htmlFor="sn">Note (optional)</label><input id="sn" maxLength={150} placeholder="Details for the ledger" value={d.note} onChange={set('note')} /></div>
+        <button className="btn p" disabled={busy}>Apply</button>
+      </div>
+      <p className="small">Manual changes are recorded in the stock ledger with your name and reason.</p>
+    </form>
+  )
+}
+
 function Ingredients() {
   const toast = useToast()
-  const ings = useLoad(() => get('/stock/ingredients')), ledger = useLoad(() => get('/stock/ledger?limit=15'))
+  const [filter, setFilter] = useState(NO_FILTER)
+  const qs = new URLSearchParams({ limit: 100, ...Object.fromEntries(Object.entries(filter).filter(([, v]) => v)) }).toString()
+  const ings = useLoad(() => get('/stock/ingredients')), ledger = useLoad(() => get('/stock/ledger?' + qs), [qs])
   const [f, setF] = useState({ name: '', unit: '', stock: '', reorder_level: '' }), [edit, setEdit] = useState(null)
+  const setFil = (k) => (e) => setFilter({ ...filter, [k]: e.target.value })
   async function add(e) {
     e.preventDefault()
     try {
@@ -193,26 +243,42 @@ function Ingredients() {
       setF({ name: '', unit: '', stock: '', reorder_level: '' }); toast('Ingredient added.', 1); ings.reload(); ledger.reload()
     } catch (x) { toast(x.message) }
   }
-  const refresh = () => { setEdit(null); ings.reload(); ledger.reload() }
+  const reload = () => { ings.reload(); ledger.reload() }
+  const refresh = () => { setEdit(null); reload() }
   return (
     <>
-      <form className="glass" style={{ marginBottom: 24 }} onSubmit={add}>
-        <h3>Add ingredient</h3>
-        <div className="three" style={{ gridTemplateColumns: '2fr 1fr 1fr 1fr auto' }}>
-          <div><label htmlFor="an">Name</label><input id="an" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required /></div>
-          <div><label htmlFor="au">Unit</label><input id="au" value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })} placeholder="g, ml, pcs" required /></div>
-          <div><label htmlFor="as">Opening stock</label><input id="as" inputMode="decimal" value={f.stock} onChange={(e) => setF({ ...f, stock: e.target.value })} /></div>
-          <div><label htmlFor="al">Reorder level</label><input id="al" inputMode="decimal" value={f.reorder_level} onChange={(e) => setF({ ...f, reorder_level: e.target.value })} /></div>
-          <button className="btn p">Add</button>
-        </div>
-      </form>
+      <div className="grid g2">
+        <form className="glass" onSubmit={add}>
+          <h3>Add ingredient</h3>
+          <div className="three" style={{ gridTemplateColumns: '2fr 1fr' }}>
+            <div><label htmlFor="an">Name</label><input id="an" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required /></div>
+            <div><label htmlFor="au">Unit</label><input id="au" value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })} placeholder="g, ml, pcs" required /></div>
+          </div>
+          <div className="three">
+            <div><label htmlFor="as">Opening stock</label><input id="as" inputMode="decimal" value={f.stock} onChange={(e) => setF({ ...f, stock: e.target.value })} /></div>
+            <div><label htmlFor="al">Reorder level</label><input id="al" inputMode="decimal" value={f.reorder_level} onChange={(e) => setF({ ...f, reorder_level: e.target.value })} /></div>
+            <button className="btn p">Add</button>
+          </div>
+        </form>
+        <StockAdjust ings={(ings.data || []).filter((g) => g.is_active)} onDone={reload} />
+      </div>
       <Err m={ings.err} />
       <Tbl head={['Ingredient', 'Stock', 'Reorder level', 'Status', '']}
         rows={(ings.data || []).map((g) => [g.name, `${g.stock} ${g.unit}`, `${g.reorder_level} ${g.unit}`, g.is_active ? <StockPill g={g} /> : <Pill c="err">Inactive</Pill>, <button className="btn s" onClick={() => setEdit(g)}>Edit / Adjust</button>])} />
       <h3 style={{ margin: '24px 0 12px' }}>Stock ledger</h3>
-      <Err m={ledger.err} />
-      <Tbl head={['Time', 'Ingredient', 'Type', 'Quantity', 'Balance after', 'Reference', 'By']}
-        rows={(ledger.data || []).map((x) => [fmt(x.created_at), x.ingredient, <Pill key="t" c={x.type === 'IN' ? 'ok' : x.type === 'OUT' ? 'err' : 'warn'}>{x.type}</Pill>, `${x.quantity} ${x.unit}`, `${x.balance_after} ${x.unit}`, x.reference, x.user])} />
+      <div className="glass">
+        <div className="tools" style={{ marginBottom: 12 }}>
+          <select value={filter.ingredient_id} onChange={setFil('ingredient_id')} aria-label="Filter ingredient"><option value="">All ingredients</option>{(ings.data || []).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
+          <select value={filter.type} onChange={setFil('type')} aria-label="Filter type"><option value="">All types</option><option>IN</option><option>OUT</option><option>ADJUSTMENT</option></select>
+          <input type="date" value={filter.from} onChange={setFil('from')} aria-label="From date" style={{ minWidth: 0, flex: 'none', width: 170 }} />
+          <input type="date" value={filter.to} onChange={setFil('to')} aria-label="To date" style={{ minWidth: 0, flex: 'none', width: 170 }} />
+          <button className="btn" onClick={() => setFilter(NO_FILTER)}>Clear</button>
+        </div>
+        <Err m={ledger.err} />
+        <Tbl plain head={['Time', 'Ingredient', 'Type', 'Quantity', 'Balance after', 'Reference', 'By']}
+          rows={(ledger.data || []).map((x) => [fmt(x.created_at), x.ingredient, <Pill key="t" c={x.type === 'IN' ? 'ok' : x.type === 'OUT' ? 'err' : 'warn'}>{x.type}</Pill>, `${x.type === 'OUT' ? '-' : x.quantity > 0 ? '+' : ''}${x.quantity} ${x.unit}`, `${x.balance_after} ${x.unit}`, x.reference, x.user])} />
+        <p className="small" style={{ marginTop: 10 }}>Showing {(ledger.data || []).length} entries, newest first (up to 100).</p>
+      </div>
       {edit && <IngredientDrawer g={edit} onClose={() => setEdit(null)} onSaved={refresh} />}
     </>
   )
