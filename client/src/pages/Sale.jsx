@@ -95,12 +95,10 @@ function POS() {
           {list.map((p) => {
             const price = Math.min(...p.variants.map((v) => v.price))
             return (
-              <div className="glass pc" key={p.id}>
-                <div className="ph" style={p.image_url ? { background: `center/cover url(${p.image_url})` } : undefined} />
+              <button type="button" className="pc" key={p.id} onClick={() => setPick(p)}>
                 <b>{p.name}</b>
-                <div className="row"><span className="muted">from {$(price)}</span>
-                  <button className="plus" aria-label={'Add ' + p.name} onClick={() => setPick(p)}>+</button></div>
-              </div>
+                <span className="muted">from {$(price)}</span>
+              </button>
             )
           })}
           {prods && !list.length && <p className="muted">No products match.</p>}

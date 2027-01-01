@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useAuth } from '../auth'
-import { Icon } from '../ui'
 
 export default function Login() {
   const { login } = useAuth()
@@ -14,7 +13,7 @@ export default function Login() {
       <div className="hero"><h2>Coffee Shop Management System</h2></div>
       <div className="lc">
         <form className="glass" onSubmit={submit}>
-          <div className="brand" style={{ padding: '0 0 24px' }}><div className="logo"><Icon n="cup" /></div><b>CSMS</b></div>
+          <div className="brand" style={{ padding: '0 0 24px' }}><img className="logo" src="/favicon.svg" alt="" /><b>CSMS</b></div>
           <h1 style={{ fontSize: 26, marginBottom: 4 }}>Welcome back</h1>
           <p className="muted" style={{ marginBottom: 24 }}>Sign in to manage your café.</p>
           <div className="field"><label htmlFor="u">Username</label><input id="u" value={u} onChange={(e) => setU(e.target.value)} autoComplete="username" required /></div>

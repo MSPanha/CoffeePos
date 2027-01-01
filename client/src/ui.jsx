@@ -7,6 +7,8 @@ export const fmt = (d) => new Date(d).toLocaleString([], { day: '2-digit', month
 export const ymd = (d = new Date()) => d.toLocaleDateString('en-CA') // YYYY-MM-DD
 
 const P = {
+  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
   cup: 'M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8zM17 10h2a2 2 0 0 1 0 4h-2M7 3v2M11 3v2',
   dash: 'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z',
   sale: 'M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01',
@@ -91,4 +93,15 @@ export function Drawer({ onClose, children }) {
     </>,
     document.body
   )
+}
+
+export function ThemeToggle() {
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme || 'light')
+  const next = theme === 'light' ? 'dark' : 'light'
+  function flip() {
+    document.documentElement.dataset.theme = next
+    try { localStorage.setItem('csms_theme', next) } catch { /* storage blocked */ }
+    setTheme(next)
+  }
+  return <button className="btn s" onClick={flip} aria-label={`Switch to ${next} theme`} title={`Switch to ${next} theme`}><Icon n={next === 'dark' ? 'moon' : 'sun'} /></button>
 }

@@ -73,16 +73,16 @@ export default function Dashboard() {
           <div className="sh">
             <svg viewBox="0 0 200 110" width="150" aria-label={`Stock health ${hp}%`}>
               <defs><linearGradient id="gg"><stop offset="0" stopColor="#0075FF" /><stop offset="1" stopColor="#21D4FD" /></linearGradient></defs>
-              <path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="14" strokeLinecap="round" />
+              <path d="M20 100A80 80 0 0 1 180 100" fill="none" style={{ stroke: 'var(--track)' }} strokeWidth="14" strokeLinecap="round" />
               <path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="url(#gg)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${2.51 * hp} 252`} />
-              <text x="86" y="92" textAnchor="middle" fill="#fff" fontSize="30" fontWeight="700">{hp}%</text>
+              <text x="86" y="92" textAnchor="middle" style={{ fill: 'var(--h)' }} fontSize="30" fontWeight="700">{hp}%</text>
             </svg>
             {g && (
               <div style={{ flex: 1, minWidth: 150 }} onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}>
                 <div className="small">Item {(sh % ing.length) + 1} of {ing.length}</div>
                 <b style={{ fontSize: 16 }}>{g.name}</b>
                 <p className="muted" style={{ margin: '2px 0 8px' }}>{g.stock} {g.unit} · reorder at {g.reorder_level}</p>
-                <div className="pb" style={{ background: 'rgba(255,255,255,.1)' }}>
+                <div className="pb" style={{ background: 'var(--track)' }}>
                   <i style={{ width: Math.min(100, (g.stock / ((g.reorder_level || 1) * 3)) * 100) + '%', background: g.stock <= 0 ? 'var(--err)' : g.low ? 'var(--warn)' : undefined }} />
                 </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10 }}>
@@ -96,7 +96,7 @@ export default function Dashboard() {
         </div>
         <div className="glass">
           <h3>Best Seller</h3>
-          {best ? <div className="kpi"><div className="thumb" /><div><b style={{ fontSize: 18 }}>{best.name}</b><p className="muted">{best.qty} sold</p><p style={{ color: 'var(--cyan)', fontWeight: 700 }}>{$(best.revenue)}</p></div></div> : <p className="muted">No sales yet today.</p>}
+          {best ? <div className="kpi"><div><b style={{ fontSize: 18 }}>{best.name}</b><p className="muted">{best.qty} sold</p><p style={{ color: 'var(--cyan)', fontWeight: 700 }}>{$(best.revenue)}</p></div></div> : <p className="muted">No sales yet today.</p>}
         </div>
       </div>
       <div className="grid g2">
@@ -109,7 +109,7 @@ export default function Dashboard() {
             {days.map((x, k) => (
               <g key={k}>
                 <circle cx={Math.round(pa[k][0])} cy={Math.round(pa[k][1])} r="4" fill="#21D4FD"><title>{x.l}: {$(x.t)}</title></circle>
-                <text x={Math.round(pa[k][0])} y={Math.round(pa[k][1]) - 10} fill="#fff" fontSize="11" fontWeight="600" textAnchor={k === 0 ? 'start' : k === 6 ? 'end' : 'middle'}>${Math.round(x.t)}</text>
+                <text x={Math.round(pa[k][0])} y={Math.round(pa[k][1]) - 10} style={{ fill: 'var(--h)' }} fontSize="11" fontWeight="600" textAnchor={k === 0 ? 'start' : k === 6 ? 'end' : 'middle'}>${Math.round(x.t)}</text>
                 <text x={Math.round(pa[k][0])} y="176" fill="#718096" fontSize="11" textAnchor={k === 0 ? 'start' : k === 6 ? 'end' : 'middle'}>{x.l}</text>
               </g>
             ))}

@@ -47,7 +47,6 @@ function ProductDrawer({ p, cats, mods, ings, onClose, onSaved }) {
           <div className="field"><label htmlFor="pn">Name</label><input id="pn" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} /></div>
           <div className="field"><label htmlFor="pc">Category</label>
             <select id="pc" value={d.category_id} onChange={(e) => setD({ ...d, category_id: e.target.value })}>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
-          <div className="field"><label htmlFor="pi">Image URL (optional)</label><input id="pi" value={d.image_url} onChange={(e) => setD({ ...d, image_url: e.target.value })} /></div>
           <label style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 16 }}><input type="checkbox" style={{ width: 20, height: 20 }} checked={d.is_active} onChange={(e) => setD({ ...d, is_active: e.target.checked })} />Active</label>
           <label>Modifier groups offered at the POS</label>
           {mods.map((g) => (
@@ -131,10 +130,10 @@ function ProductList() {
         <button className="btn p" disabled={!ready} onClick={() => setEdit(null)}>+ Add Product</button>
       </div>
       <Err m={prods.err || cats.err || mods.err || ings.err} />
-      <Tbl head={['Image', 'Name', 'Category', 'Selling price', 'Variants', 'Status', 'Actions']}
+      <Tbl head={['Name', 'Category', 'Selling price', 'Variants', 'Status', 'Actions']}
         rows={list.map((p) => {
           const pr = p.variants.map((v) => v.price), lo = Math.min(...pr), hi = Math.max(...pr)
-          return [<div key="i" className="thumb" style={p.image_url ? { background: `center/cover url(${p.image_url})` } : undefined} />, p.name, p.category, lo === hi ? $(lo) : `${$(lo)} – ${$(hi)}`, p.variants.length,
+          return [p.name, p.category, lo === hi ? $(lo) : `${$(lo)} – ${$(hi)}`, p.variants.length,
             p.is_active ? <Pill c="ok">Active</Pill> : <Pill c="err">Inactive</Pill>,
             <span key="a"><button className="btn s" disabled={!ready} onClick={() => setEdit(p)}>Edit</button>{' '}<button className={'btn s' + (p.is_active ? ' d' : '')} onClick={() => toggle(p)}>{p.is_active ? 'Deactivate' : 'Activate'}</button></span>]
         })} />
@@ -219,7 +218,7 @@ function StockAdjust({ ings, onDone }) {
         <div><label htmlFor="sq">Quantity</label><input id="sq" inputMode="decimal" placeholder="e.g. 500" value={d.quantity} onChange={set('quantity')} /></div>
         <div><label htmlFor="st">Type</label><select id="st" value={d.type} onChange={set('type')}><option value="IN">Stock in</option><option value="OUT">Stock out</option></select></div>
       </div>
-      <div className="three" style={{ gridTemplateColumns: '1fr 2fr auto' }}>
+      <div className="three" style={{ gridTemplateColumns: '1.3fr 1.5fr auto' }}>
         <div><label htmlFor="sr">Reason</label><select id="sr" value={d.reason} onChange={set('reason')}>{REASONS.map((r) => <option key={r}>{r}</option>)}</select></div>
         <div><label htmlFor="sn">Note (optional)</label><input id="sn" maxLength={150} placeholder="Details for the ledger" value={d.note} onChange={set('note')} /></div>
         <button className="btn p" disabled={busy}>Apply</button>

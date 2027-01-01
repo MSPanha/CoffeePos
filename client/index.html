@@ -1,9 +1,16 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Then4 CSMS</title>
+    <script>
+      // Apply the saved theme before the page is drawn (light by default)
+      let theme = 'light'
+      try { theme = localStorage.getItem('csms_theme') || theme } catch {}
+      document.documentElement.dataset.theme = theme
+    </script>
   </head>
   <body>
     <div id="root"></div>
