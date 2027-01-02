@@ -123,3 +123,5 @@ button.pill{border:0;cursor:pointer}
 [data-theme=light] .av i{color:#fff}
 [data-theme=light] .hero{background:#EDF3FE;color:var(--h)}
 [data-theme=light] .seg{background:#F0F1F3}
+
+.btn:disabled{opacity:.5;cursor:default}

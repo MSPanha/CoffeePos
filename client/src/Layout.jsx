@@ -2,8 +2,8 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from './auth'
 import { Icon, ThemeToggle } from './ui'
 
-const TITLES = { dashboard: 'Dashboard', sale: 'Sale', products: 'Product', purchase: 'Purchase', users: 'Users', profile: 'Profile' }
-const NAV = [['dashboard', 'Dashboard', 'dash', true], ['sale', 'Sale', 'sale'], ['products', 'Product', 'box', true], ['purchase', 'Purchase', 'buy', true], ['users', 'Users', 'user', true]]
+const TITLES = { dashboard: 'Dashboard', sale: 'Sale', products: 'Product', purchase: 'Purchase', users: 'Users', reports: 'Reports', profile: 'Profile' }
+const NAV = [['dashboard', 'Dashboard', 'dash', true], ['sale', 'Sale', 'sale'], ['products', 'Product', 'box', true], ['purchase', 'Purchase', 'buy', true], ['users', 'Users', 'user', true], ['reports', 'Reports', 'dol', true]]
 
 export default function Layout() {
   const { user, isAdmin, logout } = useAuth()

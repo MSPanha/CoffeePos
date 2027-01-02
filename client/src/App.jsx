@@ -7,6 +7,7 @@ import Sale from './pages/Sale'
 import Products from './pages/Products'
 import Purchase from './pages/Purchase'
 import Users from './pages/Users'
+import Reports from './pages/Reports'
 import Profile from './pages/Profile'
 import NotFound from './pages/NotFound'
 
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="/products" element={<AdminOnly><Products /></AdminOnly>} />
         <Route path="/purchase" element={<AdminOnly><Purchase /></AdminOnly>} />
         <Route path="/users" element={<AdminOnly><Users /></AdminOnly>} />
+        <Route path="/reports" element={<AdminOnly><Reports /></AdminOnly>} />
         <Route path="/profile" element={<Profile />} />
       </Route>
       <Route path="*" element={<NotFound />} />

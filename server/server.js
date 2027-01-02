@@ -24,6 +24,7 @@ app.use('/api/products', require('./routes/product.routes'));
 app.use('/api/sales', require('./routes/sale.routes'));
 app.use('/api/stock', require('./routes/stock.routes'));
 app.use('/api/purchases', require('./routes/purchase.routes'));
+app.use('/api/reports', require('./routes/report.routes'));
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 
